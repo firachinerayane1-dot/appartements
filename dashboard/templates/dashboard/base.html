@@ -1,14 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 {% block body_class %}admin-workspace{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/admin.css' %}?v=1">{% endblock %}
-{% block header %}
-<header class="admin-topbar">
-  <a class="brand" href="{% url 'dashboard:index' %}"><img class="brand-mark" src="{% static 'img/fose-etoile.png' %}" width="42" height="34" alt=""><span>FOSEH <span>Safar</span></span></a>
-  <span class="admin-environment">Espace de gestion</span>
-  <div class="admin-account"><a href="{% url 'accounts:profil' %}">{{ user.prenom|default:'Administrateur' }}</a><form method="post" action="{% url 'accounts:deconnexion' %}">{% csrf_token %}<button type="submit" class="link-button">Déconnexion</button></form></div>
-</header>
-{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/admin.css' %}?v=2">{% endblock %}
 {% block content %}
 <div class="admin-layout">
   <aside class="admin-sidebar">

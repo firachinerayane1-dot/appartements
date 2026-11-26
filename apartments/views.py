@@ -23,6 +23,8 @@ def liste(request):
     if form.is_valid():
         debut, fin = form.cleaned_data['date_debut'], form.cleaned_data['date_fin']
         appartements = chercher_appartements_disponibles(debut, fin, request.user)
+        if form.cleaned_data['voyageurs']:
+            appartements = appartements.filter(capacite__gte=form.cleaned_data['voyageurs'])
         dates_recherche = {'date_debut': debut, 'date_fin': fin}
 
     photos_cartes = Photo.objects.order_by('-principale', 'pk')[:3]

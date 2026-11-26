@@ -251,3 +251,12 @@ CACHES = {'default': {
 }}
 if os.getenv('CACHE_BACKEND') == 'locmem':
     CACHES = {'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'}}
+
+# Informations publiques facultatives de la résidence.
+RESIDENCE_RECEPTION = os.getenv('RESIDENCE_RECEPTION', '')
+RESIDENCE_RESEAUX = {
+    nom: url for nom, url in (
+        ('Instagram', os.getenv('RESIDENCE_INSTAGRAM_URL', '')),
+        ('Facebook', os.getenv('RESIDENCE_FACEBOOK_URL', '')),
+    ) if url.startswith('https://')
+}

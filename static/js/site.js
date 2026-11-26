@@ -1,11 +1,31 @@
-const toggle = document.querySelector('.nav-toggle');
-const nav = document.querySelector('.main-nav');
-if (toggle && nav) {
-  toggle.addEventListener('click', () => {
-    const open = toggle.getAttribute('aria-expanded') === 'true';
-    toggle.setAttribute('aria-expanded', String(!open));
-    nav.classList.toggle('is-open', !open);
+const header = document.querySelector('.site-header');
+if (header) {
+  const toggle = header.querySelector('.nav-toggle');
+  const nav = header.querySelector('.main-nav');
+  function setMenuOpen(open) {
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.querySelector('.sr-only').textContent = open ? 'Fermer le menu' : 'Ouvrir le menu';
+    nav.classList.toggle('is-open', open);
+  }
+  toggle.addEventListener('click', () => setMenuOpen(!nav.classList.contains('is-open')));
+  document.addEventListener('click', event => {
+    if (nav.classList.contains('is-open') && (!header.contains(event.target) || event.target.closest('a'))) {
+      setMenuOpen(false);
+    }
   });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && nav.classList.contains('is-open')) {
+      setMenuOpen(false);
+      toggle.focus();
+    }
+  });
+  window.matchMedia('(min-width: 1101px)').addEventListener('change', () => setMenuOpen(false));
+  if (document.body.classList.contains('nav-overlay') && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      header.classList.toggle('over-hero', entry.isIntersecting);
+    });
+    observer.observe(document.querySelector('.nav-scroll-marker'));
+  }
 }
 const dismissToast = toast => {
   if (!toast || toast.classList.contains('is-closing')) return;
@@ -101,6 +121,8 @@ if (!reducedMotion && 'IntersectionObserver' in window) {
     '.page-heading',
     '.property-card',
     '.feature-grid article',
+    '.lodging-card',
+    '.arrival-grid article',
     '.stat-card',
     '.notification-card',
     '.cta-panel > *',
@@ -137,7 +159,7 @@ if (!reducedMotion && 'IntersectionObserver' in window) {
     if (position >= 0) item.style.setProperty('--reveal-delay', `${Math.min(position, 4) * 30}ms`);
   });
 
-  const imageItems = document.querySelectorAll('.residence-gallery figure, .map-card, .gallery, .stay-gallery-item, .reservation-card-media, .reservations-empty-image, .booking-property-image, .reservation-stay-image');
+  const imageItems = document.querySelectorAll('.residence-gallery figure, .outdoor-photos figure, .welcome-photo, .dining-photo, .map-card, .gallery, .stay-gallery-item, .reservation-card-media, .reservations-empty-image, .booking-property-image, .reservation-stay-image');
   imageItems.forEach((item, index) => {
     item.classList.add('image-reveal');
     item.style.setProperty('--reveal-delay', `${Math.min(index, 4) * 25}ms`);
