@@ -40,7 +40,7 @@ button, input, select, textarea { font: inherit; }
 .nav-shell { min-height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
 .brand { display: inline-flex; align-items: center; gap: .72rem; color: var(--forest); font-size: 1.08rem; font-weight: 800; text-decoration: none; letter-spacing: -.025em; }
 .brand > span:last-child > span { color: var(--terracotta); font-family: Georgia, serif; font-style: italic; font-weight: 500; }
-.brand-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50% 50% 50% 6px; background: var(--forest); color: var(--cream); font: 700 1rem/1 Georgia, serif; }
+.brand-mark { display: block; width: 42px; height: 34px; object-fit: contain; flex: none; }
 .main-nav { display: flex; align-items: center; gap: .35rem; }
 .main-nav > a { position: relative; padding: .65rem .8rem; border-radius: 8px; color: #575550; font-size: .78rem; font-weight: 750; text-decoration: none; transition: color .2s, background .2s; }
 .main-nav > a:hover { background: rgba(31,75,63,.07); }
@@ -720,8 +720,8 @@ button, input, select, textarea { font: inherit; }
 /* Pied de page */
 .site-footer { margin-top: 6rem; padding: 4.5rem 0 1.5rem; background: var(--forest-dark); color: rgba(255,255,255,.68); }
 .footer-grid { display: grid; grid-template-columns: 1.7fr repeat(3, 1fr); gap: 3rem; }
-.brand-light { color: #fff; }
-.brand-light .brand-mark { background: var(--cream); color: var(--forest); }
+.footer-brand { width: min(100%, 400px); }
+.footer-brand img { display: block; width: 100%; height: auto; }
 .footer-grid > div:first-child p { max-width: 340px; }
 .footer-grid h2 { margin: .25rem 0 1rem; color: #fff; font-size: .72rem; letter-spacing: .13em; text-transform: uppercase; }
 .footer-grid a:not(.brand) { display: block; width: max-content; margin: .5rem 0; color: rgba(255,255,255,.68); text-decoration: none; }

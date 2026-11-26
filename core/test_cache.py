@@ -40,6 +40,21 @@ class CacheTests(TestCase):
         with patch('django.core.cache.backends.redis.RedisCache.get', side_effect=ConnectionError):
             self.assertEqual(backend.get('key', 'fallback'), 'fallback')
 
+    def test_redis_pause_and_recovery(self):
+        backend = ResilientRedisCache('redis://localhost', {})
+        with patch('core.cache_backend.monotonic', return_value=100) as clock, patch(
+            'django.core.cache.backends.redis.RedisCache.get', side_effect=ConnectionError
+        ) as read, patch('django.core.cache.backends.redis.RedisCache.set') as write:
+            self.assertIsNone(backend.get('key'))
+            self.assertEqual(backend.get('key', 'fallback'), 'fallback')
+            self.assertFalse(backend.set('key', 'value'))
+            read.assert_called_once()
+            write.assert_not_called()
+            clock.return_value = 106
+            read.side_effect = None
+            read.return_value = 'recovered'
+            self.assertEqual(backend.get('key'), 'recovered')
+
     def test_catalogue_invalidated_after_commit(self):
         from apartments.models import Appartement
         from apartments.cache import appartement_detail
