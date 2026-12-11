@@ -14,6 +14,8 @@ class RechercheDisponibiliteForm(forms.Form):
         widget=forms.DateInput(attrs={'type': 'date'}),
     )
 
+    voyageurs = forms.IntegerField(label="Voyageurs", min_value=1, max_value=2147483647, required=False)
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         date_minimale = timezone.localdate().isoformat()

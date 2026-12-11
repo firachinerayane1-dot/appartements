@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}Nos appartements · FOSEH Safar{% endblock %}
-{% block body_class %}apartments-page{% endblock %}
+{% block body_class %}nav-overlay apartments-page{% endblock %}
 {% block content %}
 <main>
   <section class="apartments-hero">
@@ -42,11 +42,14 @@
           {{ form.date_debut }}
           {{ form.date_debut.errors }}
         </div>
-        <span class="date-arrow" aria-hidden="true">→</span>
         <div class="date-field">
           <label for="{{ form.date_fin.id_for_label }}">{{ form.date_fin.label }}</label>
           {{ form.date_fin }}
           {{ form.date_fin.errors }}
+        </div>
+        <div class="date-field">
+          <label for="{{ form.voyageurs.id_for_label }}">Voyageurs</label>
+          {{ form.voyageurs }} {{ form.voyageurs.errors }}
         </div>
         <button class="button apartments-search-button" type="submit"><span>Voir les disponibilités</span><span aria-hidden="true">↗</span></button>
         {% if request.GET %}<a class="search-reset" href="{% url 'apartments:liste' %}" aria-label="Effacer les dates">×</a>{% endif %}
@@ -91,7 +94,7 @@
       <div class="empty-state catalog-empty span-all"><span class="empty-icon">⌕</span><h3>Aucun appartement n'est disponible pour cette période.</h3><p>Essayez une autre période : quelques jours de décalage peuvent suffire.</p><a class="button button-ghost" href="#recherche">Modifier mes dates</a></div>
       {% endfor %}
     </div>
-    {% if page_obj.paginator.num_pages > 1 %}<nav class="pagination" aria-label="Pagination">{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&date_debut={{ request.GET.date_debut }}&date_fin={{ request.GET.date_fin }}">← Précédent</a>{% endif %}<span>Page <strong>{{ page_obj.number }}</strong> sur {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&date_debut={{ request.GET.date_debut }}&date_fin={{ request.GET.date_fin }}">Suivant →</a>{% endif %}</nav>{% endif %}
+    {% if page_obj.paginator.num_pages > 1 %}<nav class="pagination" aria-label="Pagination">{% if page_obj.has_previous %}<a href="{% querystring page=page_obj.previous_page_number %}">← Précédent</a>{% endif %}<span>Page <strong>{{ page_obj.number }}</strong> sur {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a href="{% querystring page=page_obj.next_page_number %}">Suivant →</a>{% endif %}</nav>{% endif %}
   </section>
   {% endif %}
 

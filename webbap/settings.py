@@ -108,6 +108,8 @@ if os.getenv('DB_NAME'):
             'PASSWORD': os.getenv('DB_PASSWORD'),
             'HOST': os.getenv('DB_HOST'),
             'PORT': os.getenv('DB_PORT'),
+            'CONN_MAX_AGE': 60,
+            'CONN_HEALTH_CHECKS': True,
         }
     }
 else:
@@ -249,3 +251,12 @@ CACHES = {'default': {
 }}
 if os.getenv('CACHE_BACKEND') == 'locmem':
     CACHES = {'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'}}
+
+# Informations publiques facultatives de la résidence.
+RESIDENCE_RECEPTION = os.getenv('RESIDENCE_RECEPTION', '')
+RESIDENCE_RESEAUX = {
+    nom: url for nom, url in (
+        ('Instagram', os.getenv('RESIDENCE_INSTAGRAM_URL', '')),
+        ('Facebook', os.getenv('RESIDENCE_FACEBOOK_URL', '')),
+    ) if url.startswith('https://')
+}

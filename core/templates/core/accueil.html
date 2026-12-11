@@ -1,33 +1,64 @@
 {% extends "base.html" %}
-{% load static cache %}
-{% block title %}FOSEH Safar · Votre séjour à Sidi Rahal{% endblock %}
-{% block body_class %}home-page{% endblock %}
-{% block extra_head %}<link rel="preload" as="image" type="image/webp" href="{% static 'img/residence/piscine-nuit-640.webp' %}" media="(max-width: 700px)" fetchpriority="high"><link rel="preload" as="image" type="image/webp" href="{% static 'img/residence/piscine-nuit.webp' %}" media="(min-width: 701px)" fetchpriority="high"><link rel="stylesheet" href="{% static 'css/home.css' %}?v=2">{% endblock %}
+{% load static %}
+{% block title %}Résidence Amwaj à Sidi Rahal · Appartements avec piscine | FOSEH Safar{% endblock %}
+{% block body_class %}nav-overlay home-page{% endblock %}
+{% block extra_head %}<link rel="preload" as="image" type="image/webp" href="{% static 'img/residence/piscine-nuit-640.webp' %}" media="(max-width: 700px)" fetchpriority="high"><link rel="preload" as="image" type="image/webp" href="{% static 'img/residence/piscine-nuit.webp' %}" media="(min-width: 701px)" fetchpriority="high"><link rel="stylesheet" href="{% static 'css/home.css' %}?v=7">{% endblock %}
 {% block content %}
 <main>
   <section class="hero">
     <div class="hero-backdrop" aria-hidden="true"></div>
     <div class="shell hero-content">
-      <p class="kicker light">Résidence privée · Sidi Rahal</p>
-      <h1>Le calme d’un séjour <em>entre jardin et océan.</em></h1>
-      <p class="hero-lead">Des appartements lumineux au sein de la résidence Amwaj, avec piscine, jardins paysagers et espaces de loisirs.</p>
-      <div class="home-hero-actions"><a class="button button-light" href="#recherche">Préparer mon séjour <span aria-hidden="true">↗</span></a><a class="home-discover" href="#residence">Explorer la résidence <span aria-hidden="true">↓</span></a></div>
-      <div class="hero-meta"><span><strong>Réservation en ligne</strong> simple et rapide</span><span><strong>Résidence privée</strong> calme et sécurisée</span><span><strong>Sidi Rahal</strong> côte atlantique</span></div>
+      <p class="kicker light">Résidence Amwaj · Sidi Rahal</p>
+      <h1>Les jardins d’Amwaj,<em>l’Atlantique tout près.</em></h1>
+      <p class="hero-lead">Un appartement à soi, des allées de palmiers et une piscine où s’attarder. Bienvenue sur la côte de Sidi Rahal.</p>
+      <div class="home-hero-actions"><a class="button button-light" href="#recherche">Réserver maintenant <span aria-hidden="true">↗</span></a><a class="home-discover" href="#residence">Explorer la résidence <span aria-hidden="true">↓</span></a></div>
     </div>
+    <a class="hero-scroll-cue" href="#bienvenue"><span aria-hidden="true"></span>Défiler</a>
   </section>
 
   <section class="home-search-section shell" id="recherche" aria-label="Rechercher un séjour">
     <form class="home-search" method="get" action="{% url 'apartments:liste' %}">
-      <div class="home-search-intro"><span class="home-search-icon" aria-hidden="true">↗</span><div><strong>Une pause, à vos dates.</strong><small>Trouvez votre appartement disponible.</small></div></div>
+      <div class="home-search-intro"><span class="home-search-icon" aria-hidden="true">↗</span><div><strong>Votre séjour</strong><small>Trouvez votre appartement disponible.</small></div></div>
       <div class="date-field"><label for="home-arrivee">Arrivée</label><input id="home-arrivee" type="date" name="date_debut" required></div>
-      <span class="home-date-arrow" aria-hidden="true">→</span>
       <div class="date-field"><label for="home-depart">Départ</label><input id="home-depart" type="date" name="date_fin" required></div>
-      <button class="button button-primary" type="submit">Voir les disponibilités <span aria-hidden="true">↗</span></button>
+      <div class="date-field"><label for="home-voyageurs">Voyageurs</label><input id="home-voyageurs" type="number" name="voyageurs" min="1" max="2147483647" value="2" required></div>
+      <button class="button button-primary" type="submit">Rechercher <span aria-hidden="true">↗</span></button>
     </form>
     <p class="home-search-note">Choisissez vos dates, découvrez les appartements, puis réservez votre séjour.</p>
   </section>
 
-  {% cache 3600 home_information %}
+  <section class="section shell welcome-layout" id="bienvenue" aria-labelledby="welcome-title">
+    <figure class="welcome-photo"><img src="{% static 'img/residence/piscine-jardin-640.webp' %}" width="640" height="1023" loading="lazy" alt="Palmiers et allées autour de la piscine d’Amwaj"></figure>
+    <div class="section-heading welcome-copy"><p class="kicker">Bienvenue à Amwaj</p>
+      <h2 id="welcome-title">Une maison de vacances <em>sur la côte.</em></h2>
+      <p>À Sidi Rahal, les appartements de la résidence Amwaj s’ouvrent sur des jardins partagés. Ici, le balcon prolonge le salon et les journées s’organisent autour de la piscine.</p>
+      <p>Avec FOSEH Safar, la Fondation des Œuvres Sociales de l’Enseignement accompagne les voyageurs dans la préparation de leur séjour, du choix de l’appartement à l’arrivée sur place.</p>
+      {% if stats.nombre %}<dl class="home-stats">
+        <div><dt>Appartement{{ stats.nombre|pluralize }} au catalogue</dt><dd data-count>{{ stats.nombre }}</dd></div>
+        <div><dt>Voyageurs au maximum par logement</dt><dd data-count>{{ stats.capacite }}</dd></div>
+      </dl>{% endif %}
+    </div>
+  </section>
+
+  <section class="section shell home-lodgings" aria-labelledby="lodging-title">
+    <div class="section-heading"><div><p class="kicker">Les appartements</p><h2 id="lodging-title">Votre adresse <em>à Amwaj.</em></h2></div></div>
+    <div class="lodging-grid">
+      {% for logement in logements %}
+      <article class="lodging-card">
+        {% with photo=logement.couverture.0 %}{% if photo %}
+        <img src="{{ photo.image_url }}" srcset="{{ photo.image_srcset }}" sizes="(max-width: 700px) 100vw, 33vw" loading="lazy" alt="{{ photo.legende|default:logement.titre }}">
+        {% else %}<div class="lodging-placeholder">Photographie à venir</div>{% endif %}{% endwith %}
+        <div class="lodging-copy"><p class="kicker">Jusqu’à {{ logement.capacite }} personne{{ logement.capacite|pluralize }}</p>
+          <h3>{{ logement.titre }}</h3><p>{{ logement.description|truncatewords:16 }}</p>
+          <details><summary>Voir détails</summary><p>{{ logement.description }}</p>
+            <p><span aria-hidden="true">⌂</span> Cuisine équipée · <span aria-hidden="true">≈</span> Piscine commune</p>
+            <a href="#recherche">Rechercher un séjour à mes dates</a>
+          </details>
+        </div>
+      </article>
+      {% empty %}<p>Le catalogue des appartements est en cours de mise à jour.</p>{% endfor %}
+    </div>
+  </section>
   <section class="section home-services" id="services"><div class="shell"><div class="section-heading home-section-heading"><div><p class="kicker">La résidence</p><h2>Tout pour ralentir.<br><em>Et profiter, simplement.</em></h2></div><p>Des jardins à la piscine, retrouvez le plaisir de prendre votre temps à la résidence Amwaj.</p></div><div class="feature-grid">
     <article><span class="feature-icon" aria-hidden="true">≈</span><span class="home-feature-number">01 / Détente</span><h3>Piscine au cœur des jardins</h3><p>Un espace de baignade entouré de pelouses, de palmiers et d’allées paysagées.</p></article>
     <article><span class="feature-icon" aria-hidden="true">⌂</span><span class="home-feature-number">02 / Sérénité</span><h3>Résidence privée</h3><p>Un environnement calme, soigné et pensé pour profiter sereinement de votre séjour.</p></article>
@@ -38,14 +69,26 @@
   <section class="section shell residence-section" id="residence">
     <div class="residence-intro"><div><p class="kicker">L’appartement en images</p><h2>Posez vos valises.<br><em>Vous êtes chez vous.</em></h2></div><p>Du salon ouvert sur les jardins aux chambres paisibles, chaque espace accompagne les moments simples d’un séjour à Sidi Rahal.</p></div>
     <div class="residence-gallery">
-      <figure class="gallery-main"><img src="{% static 'img/residence/salon-appartement-640.webp' %}" srcset="{% static 'img/residence/salon-appartement-320.webp' %} 320w, {% static 'img/residence/salon-appartement-640.webp' %} 640w, {% static 'img/residence/salon-appartement-960.webp' %} 960w, {% static 'img/residence/salon-appartement-1540.webp' %} 1540w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 640px" width="1540" height="1021" decoding="async" alt="Salon lumineux avec espace repas" loading="lazy"><figcaption><span>01</span> Salon &amp; salle à manger</figcaption></figure>
-      <figure class="gallery-balcony"><img src="{% static 'img/residence/balcon-appartement-640.webp' %}" srcset="{% static 'img/residence/balcon-appartement-320.webp' %} 320w, {% static 'img/residence/balcon-appartement-640.webp' %} 640w, {% static 'img/residence/balcon-appartement-960.webp' %} 960w, {% static 'img/residence/balcon-appartement-1540.webp' %} 1540w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 640px" width="1540" height="1021" decoding="async" alt="Balcon donnant sur les jardins et la piscine" loading="lazy"><figcaption><span>02</span> Balcon sur les jardins</figcaption></figure>
-      <figure class="gallery-kitchen"><img src="{% static 'img/residence/cuisine-appartement-640.webp' %}" srcset="{% static 'img/residence/cuisine-appartement-320.webp' %} 320w, {% static 'img/residence/cuisine-appartement-640.webp' %} 640w, {% static 'img/residence/cuisine-appartement-960.webp' %} 960w, {% static 'img/residence/cuisine-appartement-1541.webp' %} 1541w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 640px" width="1541" height="1021" decoding="async" alt="Cuisine moderne et équipée" loading="lazy"><figcaption><span>03</span> Cuisine équipée</figcaption></figure>
-      <figure><img src="{% static 'img/residence/chambre-king-640.webp' %}" srcset="{% static 'img/residence/chambre-king-320.webp' %} 320w, {% static 'img/residence/chambre-king-640.webp' %} 640w, {% static 'img/residence/chambre-king-960.webp' %} 960w, {% static 'img/residence/chambre-king-1257.webp' %} 1257w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 640px" width="1257" height="832" decoding="async" alt="Chambre double avec rangements" loading="lazy"><figcaption><span>04</span> Chambre double</figcaption></figure>
-      <figure><img src="{% static 'img/residence/chambre-simple-640.webp' %}" srcset="{% static 'img/residence/chambre-simple-320.webp' %} 320w, {% static 'img/residence/chambre-simple-640.webp' %} 640w, {% static 'img/residence/chambre-simple-960.webp' %} 960w, {% static 'img/residence/chambre-simple-1280.webp' %} 1280w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 640px" width="1280" height="848" decoding="async" alt="Chambre lumineuse ouverte sur le balcon" loading="lazy"><figcaption><span>05</span> Chambre côté jardin</figcaption></figure>
-      <figure><img src="{% static 'img/residence/piscine-nuit-640.webp' %}" srcset="{% static 'img/residence/piscine-nuit-320.webp' %} 320w, {% static 'img/residence/piscine-nuit-640.webp' %} 640w, {% static 'img/residence/piscine-nuit-960.webp' %} 960w, {% static 'img/residence/piscine-nuit-1542.webp' %} 1542w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 640px" width="1542" height="1020" decoding="async" alt="Piscine illuminée de la résidence Amwaj la nuit" loading="lazy"><figcaption><span>06</span> La résidence à la nuit tombée</figcaption></figure>
+      <figure class="gallery-main"><a class="gallery-open" href="{% static 'img/residence/salon-appartement.webp' %}" aria-label="Agrandir la photo : Salon lumineux avec espace repas"><img src="{% static 'img/residence/salon-appartement-640.webp' %}" srcset="{% static 'img/residence/salon-appartement-320.webp' %} 320w, {% static 'img/residence/salon-appartement-640.webp' %} 640w, {% static 'img/residence/salon-appartement-960.webp' %} 960w, {% static 'img/residence/salon-appartement-1540.webp' %} 1540w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 640px" width="1540" height="1021" decoding="async" alt="Salon lumineux avec espace repas" loading="lazy"></a><figcaption><span>01</span> Salon &amp; salle à manger</figcaption></figure>
+      <figure class="gallery-balcony"><a class="gallery-open" href="{% static 'img/residence/balcon-appartement.webp' %}" aria-label="Agrandir la photo : Balcon donnant sur les jardins et la piscine"><img src="{% static 'img/residence/balcon-appartement-640.webp' %}" srcset="{% static 'img/residence/balcon-appartement-320.webp' %} 320w, {% static 'img/residence/balcon-appartement-640.webp' %} 640w, {% static 'img/residence/balcon-appartement-960.webp' %} 960w, {% static 'img/residence/balcon-appartement-1540.webp' %} 1540w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 640px" width="1540" height="1021" decoding="async" alt="Balcon donnant sur les jardins et la piscine" loading="lazy"></a><figcaption><span>02</span> Balcon sur les jardins</figcaption></figure>
+      <figure class="gallery-kitchen"><a class="gallery-open" href="{% static 'img/residence/cuisine-appartement.webp' %}" aria-label="Agrandir la photo : Cuisine moderne et équipée"><img src="{% static 'img/residence/cuisine-appartement-640.webp' %}" srcset="{% static 'img/residence/cuisine-appartement-320.webp' %} 320w, {% static 'img/residence/cuisine-appartement-640.webp' %} 640w, {% static 'img/residence/cuisine-appartement-960.webp' %} 960w, {% static 'img/residence/cuisine-appartement-1541.webp' %} 1541w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 640px" width="1541" height="1021" decoding="async" alt="Cuisine moderne et équipée" loading="lazy"></a><figcaption><span>03</span> Cuisine équipée</figcaption></figure>
+      <figure><a class="gallery-open" href="{% static 'img/residence/chambre-king.webp' %}" aria-label="Agrandir la photo : Chambre double avec rangements"><img src="{% static 'img/residence/chambre-king-640.webp' %}" srcset="{% static 'img/residence/chambre-king-320.webp' %} 320w, {% static 'img/residence/chambre-king-640.webp' %} 640w, {% static 'img/residence/chambre-king-960.webp' %} 960w, {% static 'img/residence/chambre-king-1257.webp' %} 1257w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 640px" width="1257" height="832" decoding="async" alt="Chambre double avec rangements" loading="lazy"></a><figcaption><span>04</span> Chambre double</figcaption></figure>
+      <figure><a class="gallery-open" href="{% static 'img/residence/chambre-simple.webp' %}" aria-label="Agrandir la photo : Chambre lumineuse ouverte sur le balcon"><img src="{% static 'img/residence/chambre-simple-640.webp' %}" srcset="{% static 'img/residence/chambre-simple-320.webp' %} 320w, {% static 'img/residence/chambre-simple-640.webp' %} 640w, {% static 'img/residence/chambre-simple-960.webp' %} 960w, {% static 'img/residence/chambre-simple-1280.webp' %} 1280w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 640px" width="1280" height="848" decoding="async" alt="Chambre lumineuse ouverte sur le balcon" loading="lazy"></a><figcaption><span>05</span> Chambre côté jardin</figcaption></figure>
+      <figure><a class="gallery-open" href="{% static 'img/residence/piscine-nuit.webp' %}" aria-label="Agrandir la photo : Piscine illuminée de la résidence Amwaj la nuit"><img src="{% static 'img/residence/piscine-nuit-640.webp' %}" srcset="{% static 'img/residence/piscine-nuit-320.webp' %} 320w, {% static 'img/residence/piscine-nuit-640.webp' %} 640w, {% static 'img/residence/piscine-nuit-960.webp' %} 960w, {% static 'img/residence/piscine-nuit-1542.webp' %} 1542w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 640px" width="1542" height="1020" decoding="async" alt="Piscine illuminée de la résidence Amwaj la nuit" loading="lazy"></a><figcaption><span>06</span> La résidence à la nuit tombée</figcaption></figure>
     </div>
+    <dialog class="photo-dialog" aria-labelledby="photo-caption">
+      <button class="photo-close" type="button" aria-label="Fermer la galerie" autofocus>×</button>
+      <img class="photo-full" alt="">
+      <div class="photo-controls"><button type="button" data-step="-1" aria-label="Photo précédente">←</button><p id="photo-caption" aria-live="polite"></p><button type="button" data-step="1" aria-label="Photo suivante">→</button></div>
+    </dialog>
     <div class="residence-summary"><p>Un appartement prêt à vivre, dans un environnement calme et verdoyant.</p><div><span>Intérieurs lumineux</span><span>Vue sur jardin</span><span>Piscine commune</span><span>Résidence sécurisée</span></div></div>
+  </section>
+
+  <section class="section shell dining-layout" aria-labelledby="dining-title">
+    <div class="section-heading welcome-copy"><p class="kicker">À table</p><h2 id="dining-title">Le goût <em>des vacances.</em></h2>
+      <p>Un petit déjeuner sur le balcon, un déjeuner que l’on prépare ensemble. La cuisine équipée et l’espace repas vous laissent choisir vos menus et vos horaires.</p>
+    </div>
+    <figure class="dining-photo"><img src="{% static 'img/residence/cuisine-appartement-960.webp' %}" width="960" height="636" loading="lazy" alt="Cuisine et plan de travail de l’appartement"></figure>
   </section>
 
   <section class="home-steps-section">
@@ -53,21 +96,88 @@
       <div class="section-heading home-section-heading"><div><p class="kicker light">Votre séjour, en toute simplicité</p><h2>De l’envie de partir<br><em>au plaisir d’arriver.</em></h2></div><a class="home-discover" href="#recherche">Choisir mes dates <span aria-hidden="true">↗</span></a></div>
       <ol class="home-steps">
         <li><span>01</span><h3>Choisissez vos dates</h3><p>Découvrez les appartements disponibles pour votre prochaine escapade.</p></li>
-        <li><span>02</span><h3>Trouvez votre appartement</h3><p>Explorez les photos, les équipements et le tarif de votre séjour.</p></li>
+        <li><span>02</span><h3>Trouvez votre appartement</h3><p>Parcourez les photos et choisissez le logement qui convient à votre groupe.</p></li>
         <li><span>03</span><h3>Préparez votre arrivée</h3><p>Réservez et suivez les étapes de confirmation depuis votre espace client.</p></li>
       </ol>
     </div>
   </section>
 
+  <section class="section shell home-outdoors" aria-labelledby="outdoors-title">
+    <div class="section-heading home-section-heading">
+      <div><p class="kicker">Les extérieurs</p><h2 id="outdoors-title">Une journée <em>au grand air.</em></h2></div>
+      <p>Un café sur la terrasse, quelques longueurs dans la piscine ou une partie sur le terrain multisports. À vous de choisir le rythme.</p>
+    </div>
+    <div class="outdoor-photos">
+      <figure>
+        <img src="{% static 'img/residence/piscine-640.webp' %}" srcset="{% static 'img/residence/piscine-320.webp' %} 320w, {% static 'img/residence/piscine-640.webp' %} 640w, {% static 'img/residence/piscine-960.webp' %} 960w, {% static 'img/residence/piscine-1195.webp' %} 1195w"
+             sizes="(max-width: 700px) 100vw, 50vw" width="1195" height="896" loading="lazy" decoding="async"
+             alt="Bassin extérieur entre les palmiers et les appartements de la résidence">
+        <figcaption>La piscine au soleil</figcaption>
+      </figure>
+      <figure>
+        <img src="{% static 'img/residence/terrain-sport-640.webp' %}" srcset="{% static 'img/residence/terrain-sport-320.webp' %} 320w, {% static 'img/residence/terrain-sport-640.webp' %} 640w, {% static 'img/residence/terrain-sport-896.webp' %} 896w"
+             sizes="(max-width: 700px) 50vw, 25vw" width="896" height="1053" loading="lazy" decoding="async"
+             alt="Terrain multisports avec cages de football et panier de basket">
+        <figcaption>Le terrain multisports</figcaption>
+      </figure>
+      <figure>
+        <img src="{% static 'img/residence/balcon-640.webp' %}" srcset="{% static 'img/residence/balcon-320.webp' %} 320w, {% static 'img/residence/balcon-640.webp' %} 640w, {% static 'img/residence/balcon-896.webp' %} 896w"
+             sizes="(max-width: 700px) 50vw, 25vw" width="896" height="1047" loading="lazy" decoding="async"
+             alt="Fauteuils et table basse sur une terrasse ouverte sur les jardins">
+        <figcaption>La terrasse côté jardin</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section home-arrival" id="avant-arrivee" aria-labelledby="arrival-title"><div class="shell">
+    <div class="section-heading"><div><p class="kicker">Carnet pratique</p><h2 id="arrival-title">Avant de <em>prendre la route.</em></h2></div></div>
+    <div class="arrival-grid">
+      <article>
+        <h3>Rejoindre Amwaj</h3>
+        <p>Enregistrez le point d’arrivée à Sidi Rahal dans votre téléphone. Un parking est prévu sur place pour les voyageurs qui viennent en voiture.</p>
+        <a href="#localisation">Voir la carte et l’itinéraire ↗</a>
+      </article>
+      <article>
+        <h3>Organiser votre arrivée</h3>
+        <p>Votre arrivée est prévue à partir de {{ arrivee }}. Si vous pensez arriver tard, indiquez votre heure de passage au service client avec votre numéro de réservation.</p>
+      </article>
+    </div>
+  </div></section>
+
+  {% if avis %}
+  <section class="section shell guest-book" aria-labelledby="guest-title">
+    <div class="section-heading"><div><p class="kicker">Livre d’or</p><h2 id="guest-title">Paroles <em>de voyageurs.</em></h2></div></div>
+    {% for temoignage in avis %}<figure class="guest-review">
+      <span aria-label="{{ temoignage.note }} étoiles sur 5">{% for i in "12345" %}{% if forloop.counter <= temoignage.note %}★{% else %}☆{% endif %}{% endfor %}</span>
+      <blockquote>{{ temoignage.texte }}</blockquote><figcaption>{{ temoignage.signature }} · {{ temoignage.date_sejour|date:"F Y" }}</figcaption>
+    </figure>{% endfor %}
+    {% if avis|length > 1 %}<div class="review-controls" hidden><button type="button" data-step="-1" aria-label="Avis précédent">←</button><span aria-live="polite"></span><button type="button" data-step="1" aria-label="Avis suivant">→</button></div>{% endif %}
+  </section>
+
+  {% endif %}
+
   <section class="section shell location-section" id="localisation">
-    <div class="location-copy"><p class="kicker">Nous trouver</p><h2>À la résidence Amwaj, Sidi Rahal</h2><p>Une adresse tournée vers les vacances sur la côte atlantique, dans un cadre privé et verdoyant.</p><div class="location-list"><span><b>Adresse</b> Résidence Amwaj, Sidi Rahal</span><span><b>Coordonnées</b> 33.455229, -8.0011702</span><span><b>Sur place</b> Piscine, jardins, terrain multisports et parking</span></div><a class="button button-dark" href="https://maps.app.goo.gl/q9qEuBE8mfuVFwrj8">Obtenir l’itinéraire <span>↗</span></a></div>
+    <div class="location-copy"><p class="kicker">Nous trouver</p><h2>À la résidence Amwaj, Sidi Rahal</h2><p>Une adresse tournée vers les vacances sur la côte atlantique, dans un cadre privé et verdoyant.</p><div class="location-list"><span><b>Adresse</b> Résidence Amwaj, Sidi Rahal</span><span><b>Aux alentours</b> Le littoral atlantique de Sidi Rahal</span><span><b>Coordonnées</b> 33.455229, -8.0011702</span><span><b>Sur place</b> Piscine, jardins, terrain multisports et parking</span></div><a class="button button-dark" href="https://maps.app.goo.gl/q9qEuBE8mfuVFwrj8">Obtenir l’itinéraire <span>↗</span></a></div>
     <a class="map-card location-visual" href="https://maps.app.goo.gl/q9qEuBE8mfuVFwrj8" aria-label="Ouvrir la résidence Amwaj dans Google Maps">
       <img src="{% static 'img/residence/piscine-jardin-640.webp' %}" srcset="{% static 'img/residence/piscine-jardin-320.webp' %} 320w, {% static 'img/residence/piscine-jardin-640.webp' %} 640w, {% static 'img/residence/piscine-jardin-747.webp' %} 747w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 640px" width="747" height="1194" decoding="async" alt="Piscine et jardins de la résidence Amwaj" loading="lazy">
       <span class="location-marker"><span class="location-marker-icon" aria-hidden="true">●</span><strong>Résidence Amwaj</strong><small>Ouvrir dans Google Maps ↗</small></span>
     </a>
+    <details class="home-map"><summary>Afficher la carte de Sidi Rahal</summary>
+      <iframe title="Carte de la résidence Amwaj à Sidi Rahal" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=33.455229,-8.0011702&amp;z=15&amp;output=embed"></iframe>
+    </details>
   </section>
 
   <section class="section shell"><div class="cta-panel"><div><p class="kicker light">Envie de vous évader ?</p><h2>Votre prochain séjour commence ici, à Sidi Rahal.</h2><p>Consultez les disponibilités et choisissez les dates qui vous ressemblent.</p></div><a class="button button-light" href="{% url 'apartments:liste' %}">Voir les appartements <span>→</span></a></div></section>
-  {% endcache %}
+
 </main>
 {% endblock %}
+
+{% block footer_intro %}
+  <div class="shell footer-contact">
+    <div><h2>Coordonnées de la résidence</h2><a href="mailto:service.client@fosehsafar.com">service.client@fosehsafar.com</a>
+      <p>Arrivée à partir de {{ arrivee }} · Départ avant {{ depart }}{% if reception %}<br>Réception : {{ reception }}{% endif %}</p>
+      {% for nom, url in reseaux.items %}<a href="{{ url }}">{{ nom }}</a> {% endfor %}
+    </div>
+  </div>
+{% endblock %}
+{% block extra_js %}<script defer src="{% static 'js/home.js' %}?v=2"></script>{% endblock %}
