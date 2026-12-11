@@ -108,9 +108,31 @@ class ProfilForm(forms.ModelForm):
         return utilisateur
 
 
-class AdherentForm(ProfilForm):
+class AdherentForm(forms.ModelForm):
+    adherent = forms.ChoiceField(
+        label="Êtes-vous adhérent FM6 ?",
+        choices=[('', 'Choisissez une réponse'), ('oui', 'Oui'), ('non', 'Non')],
+    )
+    telephone = forms.RegexField(
+        label="Numéro de téléphone mobile",
+        regex=r'^\+?(?:[ ()-]*[0-9]){7,15}[ ()-]*$',
+        max_length=20,
+        widget=forms.TextInput(attrs={'type': 'tel', 'autocomplete': 'tel'}),
+        error_messages={'invalid': 'Saisissez un numéro de téléphone valide.'},
+    )
+
     class Meta:
         model = Utilisateur
-        fields = ('matricule',)
-        labels = {'matricule': "Matricule d’adhérent FM6 (facultatif)"}
-        widgets = {'matricule': forms.TextInput(attrs={'class': 'auth-input'})}
+        fields = ('adherent', 'matricule', 'telephone')
+        labels = {'matricule': 'Numéro d’adhérent FM6'}
+
+    def clean(self):
+        cleaned = super().clean()
+        choix = cleaned.get('adherent')
+        if choix == 'oui' and 'matricule' not in self.errors and not cleaned.get('matricule'):
+            self.add_error('matricule', 'Saisissez votre numéro d’adhérent FM6.')
+        if choix == 'non':
+            cleaned['matricule'] = None
+        if choix and not self.errors and not self.instance.est_administrateur():
+            self.instance.role = Utilisateur.CLIENT_FM6 if choix == 'oui' else Utilisateur.CLIENT_REGULIER
+        return cleaned

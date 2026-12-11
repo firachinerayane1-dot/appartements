@@ -1,15 +1,35 @@
 {% extends "base.html" %}
-{% block title %}Votre statut d’adhérent · FOSEH Safar{% endblock %}
+{% block title %}Finaliser votre inscription · FOSEH Safar{% endblock %}
 {% block content %}
 <main class="page-main"><div class="shell" style="max-width:780px">
-  <div class="page-heading"><div><p class="kicker">Bienvenue</p><h1>Êtes-vous adhérent FM6 ?</h1>
-    <p>Renseignez votre matricule pour bénéficier du tarif Client FM6. Si vous n’êtes pas adhérent, laissez le champ vide pour continuer comme client régulier.</p>
-    <p>Vous pourrez également ajouter votre matricule depuis votre profil.</p>
-  </div></div>
-  <div class="form-card"><form method="post">
+  <div class="page-heading"><h1>Finaliser votre inscription</h1></div>
+  <div class="form-card"><form method="post" id="inscription-google">
     {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
-    {{ form.as_p }}
+    {{ form.non_field_errors }}
+    <p>{{ form.adherent.label_tag }} {{ form.adherent }} {{ form.adherent.errors }}</p>
+    <div id="champ-matricule">
+      {{ form.matricule.label_tag }} {{ form.matricule }} {{ form.matricule.errors }}
+      <noscript>À remplir uniquement si vous êtes adhérent FM6.</noscript>
+    </div>
+    <p id="champ-mobile">{{ form.telephone.label_tag }} {{ form.telephone }} {{ form.telephone.errors }}</p>
     <button class="button button-primary" type="submit">Continuer</button>
   </form></div>
 </div></main>
+{% endblock %}
+{% block extra_js %}
+<script>
+  const inscription = document.getElementById('inscription-google');
+  const {adherent, matricule, telephone} = inscription.elements;
+  function afficherCoordonnees() {
+    const membre = adherent.value === 'oui';
+    document.getElementById('champ-matricule').hidden = !membre;
+    matricule.disabled = !membre;
+    matricule.required = membre;
+    document.getElementById('champ-mobile').hidden = !adherent.value;
+    telephone.disabled = !adherent.value;
+  }
+  adherent.addEventListener('change', afficherCoordonnees);
+  window.addEventListener('pageshow', afficherCoordonnees);
+  afficherCoordonnees();
+</script>
 {% endblock %}

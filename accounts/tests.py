@@ -269,26 +269,40 @@ class RepriseReservationTests(TestCase):
         self.assertEqual(parse_qs(urlsplit(url).query)['next'], [self.destination])
         self.client.force_login(self.user)
         response = self.client.get(url)
-        self.assertContains(response, 'Matricule')
-        response = self.client.post(url, {'matricule': ' FM6-REPRISE ', 'next': self.destination}, follow=True)
+        self.assertContains(response, 'Êtes-vous adhérent FM6 ?')
+        response = self.client.post(url, {'adherent': 'oui', 'telephone': '+212 612345678', 'matricule': ' FM6-REPRISE ', 'next': self.destination}, follow=True)
         self.user.refresh_from_db()
         self.assertEqual(self.user.role, Utilisateur.CLIENT_FM6)
         self.assertEqual(self.user.matricule, 'FM6-REPRISE')
+        self.assertEqual(self.user.telephone, '+212 612345678')
         self.assertEqual(response.context['date_debut'], '2027-06-10')
         self.assertEqual(response.context['tarif_nuit'], 500)
 
     def test_google_peut_continuer_comme_client_regulier(self):
         self.client.force_login(self.user)
-        response = self.client.post(reverse('accounts:completer_adherent'), {'matricule': '', 'next': self.destination})
+        response = self.client.post(reverse('accounts:completer_adherent'), {'adherent': 'non', 'telephone': '0612345678', 'matricule': 'IGNORE', 'next': self.destination})
         self.assertRedirects(response, self.destination)
         self.user.refresh_from_db()
         self.assertEqual(self.user.role, Utilisateur.CLIENT_REGULIER)
         self.assertIsNone(self.user.matricule)
+        self.assertEqual(self.user.telephone, '0612345678')
+
+    def test_coordonnees_google_obligatoires_selon_le_statut(self):
+        self.client.force_login(self.user)
+        for donnees, champs in [
+            ({'telephone': '0612345678'}, {'adherent'}),
+            ({'adherent': 'oui'}, {'telephone', 'matricule'}),
+            ({'adherent': 'non'}, {'telephone'}),
+            ({'adherent': 'non', 'telephone': 'invalide'}, {'telephone'}),
+        ]:
+            with self.subTest(donnees=donnees):
+                response = self.client.post(reverse('accounts:completer_adherent'), donnees)
+                self.assertEqual(set(response.context['form'].errors), champs)
 
     def test_matricule_deja_utilise_conserve_destination(self):
         Utilisateur.objects.create_user(email='autre@example.com', nom='Autre', prenom='Client', matricule='EXISTANT', role=Utilisateur.CLIENT_FM6)
         self.client.force_login(self.user)
-        response = self.client.post(reverse('accounts:completer_adherent'), {'matricule': 'EXISTANT', 'next': self.destination})
+        response = self.client.post(reverse('accounts:completer_adherent'), {'adherent': 'oui', 'telephone': '0612345678', 'matricule': 'EXISTANT', 'next': self.destination})
         self.assertEqual(response.status_code, 200)
         self.assertIn('matricule', response.context['form'].errors)
         self.assertEqual(response.context['next'], self.destination)
